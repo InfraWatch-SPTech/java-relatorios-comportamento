@@ -18,6 +18,7 @@ public class Relatorio {
     private final List<ResumoProcesso> processos = new ArrayList<>();
     private double minutosMonitorados = 0;
     private int diasComColeta = 0;
+    private String analiseIa; // null = análise por IA indisponível
 
     public Relatorio(Servidor servidor, LocalDate inicio, LocalDate fim, String geradoEm) {
         this.servidor = servidor;
@@ -79,5 +80,34 @@ public class Relatorio {
 
     public double getMinutosMonitorados() {
         return minutosMonitorados;
+    }
+
+    public String getAnaliseIa() {
+        return analiseIa;
+    }
+
+    public void setAnaliseIa(String analiseIa) {
+        this.analiseIa = analiseIa;
+    }
+
+    // Quebra o texto da IA em linhas para o template (ignora linhas vazias)
+    public List<String> getAnaliseIaLinhas() {
+        List<String> linhas = new ArrayList<>();
+        if (analiseIa == null) {
+            return linhas;
+        }
+        String[] partes = analiseIa.split("\n");
+        for (int i = 0; i < partes.length; i++) {
+            String linha = partes[i].trim();
+            if (!linha.isEmpty()) {
+                linhas.add(linha);
+            }
+        }
+        return linhas;
+    }
+
+    // As 3 seções pedidas à IA aparecem em negrito no PDF
+    public boolean ehTituloAnalise(String linha) {
+        return linha.equals("Comportamento:") || linha.equals("Evolução:") || linha.equals("Sugestões:");
     }
 }

@@ -33,6 +33,7 @@ public class GeradorRelatorios {
         GeradorHtml geradorHtml = new GeradorHtml();
         ConversorPdf conversorPdf = new ConversorPdf();
         GeradorCsv geradorCsv = new GeradorCsv();
+        AnaliseIa analiseIa = new AnaliseIa();
 
         List<Servidor> servidores = servidorDao.listarServidores();
         int gerados = 0;
@@ -48,6 +49,12 @@ public class GeradorRelatorios {
                 if (relatorio == null) {
                     System.out.println("Sem Gold/coletas válidas, ignorado: " + descricao);
                     continue;
+                }
+                // Análise por IA: se falhar, o relatório sai sem essa seção
+                try {
+                    relatorio.setAnaliseIa(analiseIa.analisar(relatorio));
+                } catch (RuntimeException e) {
+                    System.out.println("Análise por IA ignorada em " + descricao + ": " + e.getClass().getSimpleName());
                 }
 
                 File pasta = new File(pastaLocal + File.separator + servidor.getNomeEmpresa()

@@ -95,6 +95,20 @@
             border-top: 1px solid #cccccc;
             padding-top: 6px;
         }
+        .analise {
+            border-left: 3px solid #1f3864;
+            padding-left: 8px;
+        }
+
+        .analise p {
+            margin: 2px 0;
+        }
+
+        .titulo-analise {
+            font-weight: bold;
+            color: #1f3864;
+            margin-top: 6px;
+        }
     </style>
 </head>
 <body>
@@ -191,6 +205,15 @@
     </tbody>
 </table>
 <p th:if="${relatorio.processos.isEmpty()}">Sem dados de processos no período.</p>
+
+<h2>Análise por IA</h2>
+<div class="analise" th:if="${relatorio.analiseIa != null}">
+    <p class="apoio">Texto gerado automaticamente por IA (Gemini) a partir dos indicadores acima. Confira com os dados antes de tomar decisões.</p>
+    <p th:each="linha : ${relatorio.analiseIaLinhas}"
+       th:text="${linha}"
+       th:classappend="${relatorio.ehTituloAnalise(linha)} ? 'titulo-analise' : ''">texto</p>
+</div>
+<p class="apoio" th:if="${relatorio.analiseIa == null}">Análise por IA indisponível nesta execução.</p>
 
 <p class="nota">
     Relatório gerado automaticamente a partir da camada Gold. Os limites atuais do servidor são aplicados a todo o período.
