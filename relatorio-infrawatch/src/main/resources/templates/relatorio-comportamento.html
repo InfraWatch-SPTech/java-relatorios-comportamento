@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Relatório de comportamento do servidor</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm;
+
+            @bottom-right {
+                content: "Página " counter(page) " de " counter(pages);
+                font-family: Helvetica, Arial, sans-serif;
+                font-size: 9px;
+                color: #888888;
+            }
+        }
+
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 10px;
+            color: #222222;
+        }
+
+        .topo {
+            border-bottom: 3px solid #1f3864;
+            padding-bottom: 8px;
+            margin-bottom: 14px;
+        }
+
+        .marca {
+            color: #1f3864;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            color: #1f3864;
+            font-size: 18px;
+            margin: 4px 0 2px 0;
+        }
+
+        h2 {
+            color: #1f3864;
+            font-size: 13px;
+            margin: 18px 0 4px 0;
+        }
+
+        .apoio {
+            color: #666666;
+            margin: 0 0 6px 0;
+        }
+
+        .info td {
+            border: none;
+            padding: 2px 8px 2px 0;
+        }
+
+        .info .rotulo {
+            color: #666666;
+            width: 110px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #1f3864;
+            color: #ffffff;
+            text-align: left;
+            padding: 5px;
+            font-size: 9px;
+        }
+
+        td {
+            border: 1px solid #cccccc;
+            padding: 5px;
+        }
+
+        tr:nth-child(even) td {
+            background-color: #f2f2f2;
+        }
+
+        .numero {
+            text-align: right;
+        }
+
+        .nota {
+            margin-top: 16px;
+            color: #666666;
+            font-size: 8.5px;
+            border-top: 1px solid #cccccc;
+            padding-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="topo">
+    <div class="marca">INFRAWATCH</div>
+    <h1>Relatório de comportamento do servidor</h1>
+    <table class="info">
+        <tr>
+            <td class="rotulo">Empresa</td>
+            <td th:text="${relatorio.servidor.nomeEmpresa}">Empresa</td>
+        </tr>
+        <tr>
+            <td class="rotulo">Servidor</td>
+            <td th:text="${relatorio.servidor.nome} + ' (ID ' + ${relatorio.servidor.idEquipamento} + ')'">Servidor</td>
+        </tr>
+        <tr>
+            <td class="rotulo">Período</td>
+            <td th:text="${relatorio.periodoTexto}">01/01 a 07/01</td>
+        </tr>
+        <tr>
+            <td class="rotulo">Tempo monitorado</td>
+            <td th:text="${relatorio.coberturaTexto}">cobertura</td>
+        </tr>
+        <tr>
+            <td class="rotulo">Gerado em</td>
+            <td th:text="${relatorio.geradoEm}">data</td>
+        </tr>
+    </table>
+</div>
+
+<h2>Resumo por componente</h2>
+<p class="apoio">Percentuais de tempo calculados sobre o tempo monitorado de cada componente.</p>
+<table>
+    <thead>
+    <tr>
+        <th>Componente</th>
+        <th>Limites (atenção / crítico)</th>
+        <th class="numero">Média</th>
+        <th class="numero">Pico</th>
+        <th>Tempo em atenção ou crítico</th>
+        <th>Tempo em crítico</th>
+        <th class="numero">Entradas em crítico</th>
+        <th>Horário mais recorrente</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="c : ${relatorio.componentes}">
+        <td th:text="${c.nome}">CPU</td>
+        <td th:text="${c.limiteAtencaoTexto} + ' / ' + ${c.limiteCriticoTexto}">70% / 90%</td>
+        <td class="numero" th:text="${c.mediaTexto}">40%</td>
+        <td class="numero" th:text="${c.picoTexto}">95%</td>
+        <td th:text="${c.tempoAtencaoTexto}">4h</td>
+        <td th:text="${c.tempoCriticoTexto}">1h</td>
+        <td class="numero" th:text="${c.entradasTexto}">3</td>
+        <td th:text="${c.horarioRecorrenteTexto}">12h–13h</td>
+    </tr>
+    </tbody>
+</table>
+
+<h2>Entradas em crítico por dia</h2>
+<p class="apoio">Leituras seguidas em crítico contam como uma entrada. "—" = sem coleta ou sem limite crítico (não é zero).</p>
+<table>
+    <thead>
+    <tr>
+        <th>Dia</th>
+        <th class="numero" th:each="c : ${relatorio.componentes}" th:text="${c.nome}">CPU</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="dia : ${relatorio.dias}">
+        <td th:text="${relatorio.formatarDia(dia)}">01/01</td>
+        <td class="numero" th:each="c : ${relatorio.componentes}" th:text="${c.entradasNoDia(dia)}">0</td>
+    </tr>
+    </tbody>
+</table>
+
+<h2>Processos que mais consomem CPU</h2>
+<p class="apoio">CPU média de cada processo quando aparece entre os principais da coleta. Dias úteis = segunda a sexta.</p>
+<table th:if="${!relatorio.processos.isEmpty()}">
+    <thead>
+    <tr>
+        <th>Processo</th>
+        <th class="numero">Dias úteis</th>
+        <th class="numero">Fim de semana</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="p : ${relatorio.processos}">
+        <td th:text="${p.nome}">processo</td>
+        <td class="numero" th:text="${p.mediaUtilTexto}">10%</td>
+        <td class="numero" th:text="${p.mediaFimSemanaTexto}">5%</td>
+    </tr>
+    </tbody>
+</table>
+<p th:if="${relatorio.processos.isEmpty()}">Sem dados de processos no período.</p>
+
+<p class="nota">
+    Relatório gerado automaticamente a partir da camada Gold. Os limites atuais do servidor são aplicados a todo o período.
+    Os dados apoiam a investigação de padrões e não indicam, sozinhos, causa raiz ou indisponibilidade.
+    A Gold contém apenas os principais processos de cada coleta; ausência de um processo não significa consumo zero.
+</p>
+
+</body>
+</html>
